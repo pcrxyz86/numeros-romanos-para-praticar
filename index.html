@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuada de Números Romanos do 1 ao 100</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (divertida e legível) & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para celebrações -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7fb;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animações Modernas e Divertidas */
+        @keyframes slideUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .block-enter {
+            opacity: 0;
+            animation: slideUpFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.12) rotate(-1.5deg); }
+            70% { transform: scale(0.97) rotate(1deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .animate-pop {
+            animation: popSuccess 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-8px) rotate(-1deg); }
+            30% { transform: translateX(8px) rotate(1deg); }
+            45% { transform: translateX(-6px); }
+            60% { transform: translateX(6px); }
+            75% { transform: translateX(-3px); }
+            90% { transform: translateX(3px); }
+        }
+
+        .animate-shake {
+            animation: shakeError 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes toastSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(110%) scale(0.9);
+            }
+            70% {
+                transform: translateX(-6px) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes toastSlideOut {
+            0% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(120%) scale(0.9);
+            }
+        }
+
+        .toast-enter {
+            animation: toastSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .toast-exit {
+            animation: toastSlideOut 0.35s ease-in forwards;
+        }
+
+        /* Estilização personalizada dos inputs */
+        .roman-input {
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .roman-input:focus {
+            transform: scale(1.03);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Scrollbar suave */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-16 selection:bg-pink-500 selection:text-white">
+
+    <!-- Container de Notificações Flutuantes (Toasts de Erro e Dicas) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 w-[calc(100vw-2rem)] max-w-md pointer-events-none"></div>
+
+    <!-- Cabeçalho e Painel Gamificado -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <!-- Título Colorido Inspirado na Imagem -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="text-center lg:text-left">
+                    <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-none drop-shadow-sm select-none">
+                        <span class="text-[#E83E8C]">Números</span>
+                        <span class="text-[#00A8E8]">romanos</span>
+                        <span class="text-[#F77F00]">do 1 ao 100</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+                        Digite o algarismo romano correspondente em cada espaço em branco e pressione <kbd class="px-1.5 py-0.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-300 rounded">Enter</kbd>
+                    </p>
+                </div>
+
+                <!-- Placar e Botões de Ação -->
+                <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 sm:gap-3">
+                    <!-- Acertos -->
+                    <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-2xl shadow-xs">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white text-xs font-bold">✓</span>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-700 leading-none">Acertos</div>
+                            <div id="score-correct" class="font-display text-base sm:text-lg font-bold text-emerald-800 leading-tight">0 / 100</div>
+                        </div>
+                    </div>
+
+                    <!-- Erros -->
+                    <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-2xl shadow-xs">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-white text-xs font-bold">✕</span>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-rose-700 leading-none">Erros</div>
+                            <div id="score-errors" class="font-display text-base sm:text-lg font-bold text-rose-800 leading-tight">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Botão Dica Rápida -->
+                    <button id="btn-help" type="button" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        <span>Regras</span>
+                    </button>
+
+                    <!-- Botão Modo Estudo / Desafio -->
+                    <button id="btn-study-mode" type="button" class="flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-sm transition-all cursor-pointer" title="Espiar ou praticar">
+                        <svg id="icon-eye" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <span id="study-mode-label">Espiar Tabuada</span>
+                    </button>
+
+                    <!-- Botão Som -->
+                    <button id="btn-sound" type="button" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 transition-all cursor-pointer" title="Ativar/Desativar Efeitos Sonoros" aria-label="Alternar som">
+                        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+                    </button>
+
+                    <!-- Botão Resetar -->
+                    <button id="btn-reset" type="button" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>Reiniciar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso Animada + Filtro de Blocos -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-col md:flex-row items-center gap-3">
+                <!-- Barra de progresso -->
+                <div class="w-full md:flex-1 flex items-center gap-3">
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                        <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#E83E8C] via-[#00A8E8] to-[#389828] transition-all duration-500 ease-out"></div>
+                    </div>
+                    <span id="progress-percent" class="text-xs font-extrabold text-slate-600 min-w-[38px] text-right">0%</span>
+                </div>
+
+                <!-- Seletor de Filtro por Bloco (útil especialmente no mobile/tablet) -->
+                <div class="w-full md:w-auto flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+                    <label for="block-filter" class="text-xs font-bold text-slate-500 whitespace-nowrap">Filtrar bloco:</label>
+                    <select id="block-filter" class="text-xs font-bold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-300 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer">
+                        <option value="all">Todos (1 ao 100)</option>
+                        <option value="0">1 ao 10 (Azul)</option>
+                        <option value="1">11 ao 20 (Laranja)</option>
+                        <option value="2">21 ao 30 (Amarelo)</option>
+                        <option value="3">31 ao 40 (Rosa)</option>
+                        <option value="4">41 ao 50 (Verde)</option>
+                        <option value="5">51 ao 60 (Roxo)</option>
+                        <option value="6">61 ao 70 (Marrom)</option>
+                        <option value="7">71 ao 80 (Azul)</option>
+                        <option value="8">81 ao 90 (Laranja)</option>
+                        <option value="9">91 ao 100 (Rosa)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner de Modo Espiar (Aparece apenas quando ativado) -->
+    <div id="study-banner" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 mt-4">
+        <div class="bg-sky-600 text-white px-4 py-3 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 text-sm font-semibold">
+                <span class="text-xl">👀</span>
+                <span><strong>Modo Estudo Ativo:</strong> Você está visualizando a tabuada completa! Clique em "Voltar a Praticar" para esconder as respostas não concluídas.</span>
+            </div>
+            <button id="btn-exit-study" type="button" class="bg-white text-sky-700 hover:bg-sky-50 font-bold text-xs px-4 py-2 rounded-xl shadow-xs transition cursor-pointer whitespace-nowrap">
+                Voltar a Praticar
+            </button>
+        </div>
+    </div>
+
+    <!-- Área Principal da Tabuada (5 colunas no desktop, 2 no tablet, 1 no mobile) -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 mt-6">
+        <div id="blocks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+            <!-- Os 10 blocos serão gerados dinamicamente via JavaScript -->
+        </div>
+    </main>
+
+    <!-- Modal de Regras / Dica Rápida -->
+    <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 transform transition-all scale-95 opacity-0" id="help-modal-card">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="font-display text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="text-2xl">🏛️</span> Como funcionam os Números Romanos?
+                </h2>
+                <button id="close-help-modal" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="mt-4 space-y-4 text-sm text-slate-600">
+                <p>Os números romanos usam <strong>letras maiúsculas</strong> para representar valores. Do 1 ao 100 usamos estas 5 letras principais:</p>
+
+                <div class="grid grid-cols-5 gap-2 text-center">
+                    <div class="bg-[#00A8E8] text-white p-2.5 rounded-2xl shadow-xs">
+                        <div class="font-display text-2xl font-bold">I</div>
+                        <div class="text-xs font-bold opacity-90">= 1</div>
+                    </div>
+                    <div class="bg-[#F77F00] text-white p-2.5 rounded-2xl shadow-xs">
+                        <div class="font-display text-2xl font-bold">V</div>
+                        <div class="text-xs font-bold opacity-90">= 5</div>
+                    </div>
+                    <div class="bg-[#E83E8C] text-white p-2.5 rounded-2xl shadow-xs">
+                        <div class="font-display text-2xl font-bold">X</div>
+                        <div class="text-xs font-bold opacity-90">= 10</div>
+                    </div>
+                    <div class="bg-[#389828] text-white p-2.5 rounded-2xl shadow-xs">
+                        <div class="font-display text-2xl font-bold">L</div>
+                        <div class="text-xs font-bold opacity-90">= 50</div>
+                    </div>
+                    <div class="bg-[#5E1656] text-white p-2.5 rounded-2xl shadow-xs">
+                        <div class="font-display text-2xl font-bold">C</div>
+                        <div class="text-xs font-bold opacity-90">= 100</div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+                    <h3 class="font-bold text-amber-900 text-xs uppercase tracking-wider">Regras de Ouro:</h3>
+                    <ul class="list-disc pl-4 space-y-1 text-amber-950 text-xs sm:text-sm">
+                        <li><strong>Repetição:</strong> As letras <b>I</b> e <b>X</b> podem ser repetidas no máximo <b>3 vezes</b> seguidas (ex: <code>III = 3</code>, <code>XXX = 30</code>).</li>
+                        <li><strong>Soma (à direita):</strong> Uma letra menor à direita soma valor (ex: <code>VI = 5 + 1 = 6</code>, <code>LX = 50 + 10 = 60</code>).</li>
+                        <li><strong>Subtração (à esquerda):</strong> Uma letra menor à esquerda subtrai valor (ex: <code>IV = 5 - 1 = 4</code>, <code>IX = 10 - 1 = 9</code>, <code>XL = 50 - 10 = 40</code>, <code>XC = 100 - 10 = 90</code>).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button id="btn-got-it" type="button" class="w-full sm:w-auto bg-gradient-to-r from-[#00A8E8] to-[#389828] hover:opacity-95 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition cursor-pointer">
+                    Entendi, vamos praticar! 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Reinício -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">🔄</div>
+            <h3 class="font-display text-xl font-bold text-slate-800">Reiniciar toda a tabuada?</h3>
+            <p class="text-sm text-slate-500 mt-1">Todas as suas respostas e pontuação atual serão apagadas para você começar de novo.</p>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button id="cancel-reset" type="button" class="py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">Cancelar</button>
+                <button id="confirm-reset" type="button" class="py-2.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm cursor-pointer">Sim, reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Vitória (100/100 Acertos) -->
+    <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-amber-400 text-center relative overflow-hidden">
+            <div class="text-5xl mb-3 animate-bounce">🏆</div>
+            <h2 class="font-display text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#E83E8C] via-[#00A8E8] to-[#F77F00]">
+                Parabéns, Mestre Romano!
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
+                Você completou todos os <strong>100 números romanos</strong> com sucesso!
+            </p>
+            <div class="mt-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 flex justify-around">
+                <div>
+                    <div class="text-xs font-bold text-slate-400 uppercase">Acertos</div>
+                    <div class="font-display text-2xl font-bold text-emerald-600">100</div>
+                </div>
+                <div class="w-px bg-slate-200"></div>
+                <div>
+                    <div class="text-xs font-bold text-slate-400 uppercase">Tentativas Erradas</div>
+                    <div id="victory-errors" class="font-display text-2xl font-bold text-rose-500">0</div>
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                <button id="close-victory" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">Ver minha tabuada</button>
+                <button id="restart-victory" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#E83E8C] to-[#F77F00] text-white font-bold text-sm shadow-md cursor-pointer">Jogar Novamente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Configuração fiel das cores dos 10 blocos inspirados na imagem de referência:
+         * Linha superior (Desktop): 1-10 (Azul), 21-30 (Amarelo), 41-50 (Verde), 61-70 (Marrom), 81-90 (Laranja)
+         * Linha inferior (Desktop): 11-20 (Laranja), 31-40 (Rosa), 51-60 (Roxo), 71-80 (Azul), 91-100 (Rosa)
+         * Nota: Ordenados no grid em 5 colunas x 2 linhas (1-10, 21-30, 41-50, 61-70, 81-90 na linha 1;
+         * 11-20, 31-40, 51-60, 71-80, 91-100 na linha 2) no desktop, e sequencial (1-10, 11-20, 21-30...)
+         * no mobile/tablet usando classes order de CSS para manter tanto a fiel estética visual da imagem
+         * quanto a ordem numérica intuitiva em telas menores!
+         */
+        const BLOCK_CONFIGS = [
+            {
+                id: 0,
+                start: 1,
+                end: 10,
+                bg: '#00A8E8',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#0369A1',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-1',
+                mobileOrder: 'order-1'
+            },
+            {
+                id: 1,
+                start: 11,
+                end: 20,
+                bg: '#F77F00',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#B45309',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-6',
+                mobileOrder: 'order-2'
+            },
+            {
+                id: 2,
+                start: 21,
+                end: 30,
+                bg: '#E9E615',
+                text: '#1E7E34',
+                inputBg: 'rgba(255, 255, 255, 0.95)',
+                inputText: '#166534',
+                borderColor: 'rgba(30, 126, 52, 0.35)',
+                desktopOrder: 'lg:order-2',
+                mobileOrder: 'order-3'
+            },
+            {
+                id: 3,
+                start: 31,
+                end: 40,
+                bg: '#E83E8C',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#BE185D',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-7',
+                mobileOrder: 'order-4'
+            },
+            {
+                id: 4,
+                start: 41,
+                end: 50,
+                bg: '#389828',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#15803D',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-3',
+                mobileOrder: 'order-5'
+            },
+            {
+                id: 5,
+                start: 51,
+                end: 60,
+                bg: '#5E1656',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#581C87',
+                borderColor: 'rgba(255,255,255,0.4)',
+                desktopOrder: 'lg:order-8',
+                mobileOrder: 'order-6'
+            },
+            {
+                id: 6,
+                start: 61,
+                end: 70,
+                bg: '#4E342E',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#4E342E',
+                borderColor: 'rgba(255,255,255,0.4)',
+                desktopOrder: 'lg:order-4',
+                mobileOrder: 'order-7'
+            },
+            {
+                id: 7,
+                start: 71,
+                end: 80,
+                bg: '#00A8E8',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#0369A1',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-9',
+                mobileOrder: 'order-8'
+            },
+            {
+                id: 8,
+                start: 81,
+                end: 90,
+                bg: '#F77F00',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#B45309',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-5',
+                mobileOrder: 'order-9'
+            },
+            {
+                id: 9,
+                start: 91,
+                end: 100,
+                bg: '#E83E8C',
+                text: '#FFFFFF',
+                inputBg: 'rgba(255, 255, 255, 0.94)',
+                inputText: '#BE185D',
+                borderColor: 'rgba(255,255,255,0.45)',
+                desktopOrder: 'lg:order-10',
+                mobileOrder: 'order-10'
+            }
+        ];
+
+        // Conversor de Número Arábico (1-100) para Romano
+        function toRoman(num) {
+            const lookup = [
+                ['C', 100],
+                ['XC', 90],
+                ['L', 50],
+                ['XL', 40],
+                ['X', 10],
+                ['IX', 9],
+                ['V', 5],
+                ['IV', 4],
+                ['I', 1]
+            ];
+            let roman = '';
+            let n = num;
+            for (const [symbol, value] of lookup) {
+                while (n >= value) {
+                    roman += symbol;
+                    n -= value;
+                }
+            }
+            return roman;
+        }
+
+        // Estado da Aplicação
+        const state = {
+            solved: new Set(),
+            errorsCount: 0,
+            soundEnabled: true,
+            studyMode: false,
+            lastWrongInput: {}
+        };
+
+        // Sintetizador de Áudio Divertido via Web Audio API (sem dependências externas)
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'success') {
+                    // Arpejo alegre de acerto
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // Dó5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // Mi5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // Sol5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+                    osc.start(now);
+                    osc.stop(now + 0.37);
+                } else if (type === 'error') {
+                    // Som suave de erro/alerta
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.27);
+                } else if (type === 'victory') {
+                    // Fanfarra rápida
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(ctx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        g.gain.setValueAtTime(0.2, now + idx * 0.11);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45);
+                        o.start(now + idx * 0.11);
+                        o.stop(now + idx * 0.11 + 0.46);
+                    });
+                }
+            } catch (e) {
+                // Ignora bloqueios de áudio se houver
+            }
+        }
+
+        // Sistema de Notificações Flutuantes (Toasts)
+        function showErrorToast(number, userAnswer, correctAnswer) {
+            const container = document.getElementById('toast-container');
+
+            // Limita a no máximo 3 notificações simultâneas para não poluir a tela
+            while (container.children.length >= 3) {
+                container.removeChild(container.firstChild);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-enter pointer-events-auto bg-white border-l-8 border-rose-500 rounded-2xl shadow-2xl p-4 flex items-start gap-3.5 ring-1 ring-slate-900/10';
+
+            toast.innerHTML = `
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-xl font-bold shadow-xs">
+                    ❌
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-display font-bold text-rose-600 text-base">Ops! Resposta incorreta</span>
+                        <span class="text-xs font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Número ${number}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-snug">
+                        Você digitou <span class="font-mono font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded line-through">${escapeHtml(userAnswer)}</span>.
+                    </p>
+                    <div class="mt-2 flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+                        <span class="text-xs font-semibold text-emerald-800">Resposta correta:</span>
+                        <span class="font-display font-bold text-base sm:text-lg text-emerald-700 tracking-wider">${correctAnswer}</span>
+                    </div>
+                </div>
+                <button type="button" class="text-slate-400 hover:text-slate-600 font-bold text-sm p-1 cursor-pointer" aria-label="Fechar notificação">✕</button>
+            `;
+
+            const closeBtn = toast.querySelector('button');
+            const removeToast = () => {
+                if (!toast.parentElement) return;
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 340);
+            };
+
+            closeBtn.addEventListener('click', removeToast);
+            container.appendChild(toast);
+
+            // Fecha automaticamente após 5.5 segundos
+            setTimeout(removeToast, 5500);
+        }
+
+        function showInfoToast(title, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-enter pointer-events-auto bg-white border-l-8 border-sky-500 rounded-2xl shadow-xl p-3.5 flex items-center gap-3 ring-1 ring-slate-900/10';
+            toast.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 text-lg">💡</div>
+                <div class="flex-1">
+                    <div class="font-display font-bold text-slate-800 text-sm">${title}</div>
+                    <div class="text-xs text-slate-600">${message}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 340);
+            }, 3200);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Renderiza os 10 blocos da tabuada
+        function renderGrid() {
+            const grid = document.getElementById('blocks-grid');
+            grid.innerHTML = '';
+
+            BLOCK_CONFIGS.forEach((block, index) => {
+                const card = document.createElement('section');
+                card.id = `block-card-${block.id}`;
+                card.dataset.blockId = block.id;
+                // Ordem responsiva: sequencial no mobile, layout visual idêntico à imagem no desktop (5x2)
+                card.className = `block-enter ${block.mobileOrder} ${block.desktopOrder} rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col border border-black/5`;
+                card.style.backgroundColor = block.bg;
+                card.style.color = block.text;
+                card.style.animationDelay = `${index * 55}ms`;
+
+                // Cabeçalho sutil do bloco com mini contador
+                const header = document.createElement('div');
+                header.className = 'px-3.5 py-2 flex items-center justify-between border-b text-xs font-extrabold tracking-wide uppercase';
+                header.style.borderColor = block.borderColor;
+                header.innerHTML = `
+                    <span>Bloco ${block.start} – ${block.end}</span>
+                    <span id="block-badge-${block.id}" class="px-2 py-0.5 rounded-full text-[11px]" style="background: rgba(0,0,0,0.16); color: ${block.text}">0/10</span>
+                `;
+                card.appendChild(header);
+
+                // Lista das 10 linhas do bloco
+                const list = document.createElement('div');
+                list.className = 'p-2.5 sm:p-3 flex flex-col gap-1.5 flex-1 justify-between';
+
+                for (let num = block.start; num <= block.end; num++) {
+                    const correctRoman = toRoman(num);
+                    const row = document.createElement('div');
+                    row.id = `row-${num}`;
+                    row.className = 'flex items-center justify-between gap-2 px-1.5 py-1 rounded-xl transition-colors duration-200 hover:bg-black/10';
+
+                    row.innerHTML = `
+                        <label for="input-${num}" class="font-display font-bold text-base sm:text-lg w-9 sm:w-10 text-left select-none cursor-pointer shrink-0">
+                            ${num}
+                        </label>
+                        <div class="relative flex-1 flex items-center">
+                            <input
+                                type="text"
+                                id="input-${num}"
+                                data-number="${num}"
+                                data-correct="${correctRoman}"
+                                maxlength="12"
+                                autocomplete="off"
+                                autocorrect="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                placeholder="?"
+                                aria-label="Número romano para ${num}"
+                                style="background-color: ${block.inputBg}; color: ${block.inputText};"
+                                class="roman-input w-full h-8 sm:h-9 px-2.5 pr-8 rounded-lg font-display font-bold text-sm sm:text-base tracking-wider outline-none border-2 border-transparent focus:border-slate-900/40 placeholder:text-slate-400/70"
+                            />
+                            <button
+                                type="button"
+                                id="btn-check-${num}"
+                                data-number="${num}"
+                                title="Verificar resposta do número ${num}"
+                                class="absolute right-1 w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs font-bold bg-slate-200/80 hover:bg-slate-300 text-slate-700 transition cursor-pointer"
+                            >
+                                ↵
+                            </button>
+                        </div>
+                    `;
+
+                    list.appendChild(row);
+                }
+
+                card.appendChild(list);
+                grid.appendChild(card);
+            });
+
+            attachInputListeners();
+        }
+
+        // Eventos dos campos de texto e botões de verificação
+        function attachInputListeners() {
+            for (let num = 1; num <= 100; num++) {
+                const input = document.getElementById(`input-${num}`);
+                const checkBtn = document.getElementById(`btn-check-${num}`);
+
+                // Força letras maiúsculas e remove caracteres inválidos em tempo real
+                input.addEventListener('input', (e) => {
+                    if (state.studyMode || state.solved.has(num)) return;
+                    const cleaned = e.target.value.toUpperCase().replace(/[^IVXLCDM]/g, '');
+                    e.target.value = cleaned;
+
+                    // Remove marcação visual de erro enquanto o aluno corrige
+                    input.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-50');
+                });
+
+                // Verifica ao pressionar Enter e avança para o próximo campo não resolvido
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const isCorrect = validateAnswer(num, true);
+                        if (isCorrect) {
+                            focusNextUnsolved(num);
+                        }
+                    }
+                });
+
+                // Verifica quando o aluno sai do campo (se houver algo digitado)
+                input.addEventListener('blur', () => {
+                    if (state.studyMode || state.solved.has(num)) return;
+                    const val = input.value.trim();
+                    if (val.length > 0 && state.lastWrongInput[num] !== val) {
+                        validateAnswer(num, true);
+                    }
+                });
+
+                // Verifica ao clicar no botão lateral
+                checkBtn.addEventListener('click', () => {
+                    if (state.studyMode || state.solved.has(num)) return;
+                    const isCorrect = validateAnswer(num, true);
+                    if (isCorrect) {
+                        focusNextUnsolved(num);
+                    } else {
+                        input.focus();
+                    }
+                });
+            }
+        }
+
+        // Foca automaticamente no próximo número ainda não respondido
+        function focusNextUnsolved(currentNum) {
+            for (let i = currentNum + 1; i <= 100; i++) {
+                if (!state.solved.has(i)) {
+                    const nextEl = document.getElementById(`input-${i}`);
+                    if (nextEl && nextEl.offsetParent !== null) {
+                        nextEl.focus();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Valida a resposta digitada pelo aluno
+        function validateAnswer(num, triggerFeedback = true) {
+            if (state.studyMode || state.solved.has(num)) return true;
+
+            const input = document.getElementById(`input-${num}`);
+            const checkBtn = document.getElementById(`btn-check-${num}`);
+            const row = document.getElementById(`row-${num}`);
+            const userVal = input.value.trim().toUpperCase();
+            const correctVal = input.dataset.correct;
+
+            if (!userVal) return false;
+
+            if (userVal === correctVal) {
+                // ACERTOU!
+                state.solved.add(num);
+                delete state.lastWrongInput[num];
+
+                input.value = correctVal;
+                input.disabled = true;
+                input.style.backgroundColor = '#DCFCE7'; // Verde claro
+                input.style.color = '#15803D'; // Verde escuro
+                input.classList.remove('ring-2', 'ring-rose-500');
+                input.classList.add('border-emerald-500', 'shadow-xs');
+
+                checkBtn.innerHTML = '✓';
+                checkBtn.disabled = true;
+                checkBtn.className = 'absolute right-1 w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs font-extrabold bg-emerald-500 text-white shadow-xs';
+
+                // Animação divertida de salto
+                row.classList.remove('animate-pop');
+                void row.offsetWidth; // força reflow
+                row.classList.add('animate-pop');
+
+                if (triggerFeedback) {
+                    playSound('success');
+                    spawnMiniConfetti(input);
+                }
+
+                updateDashboard();
+                checkBlockCompletion(num);
+                checkAllCompleted();
+                return true;
+            } else {
+                // ERROU!
+                state.errorsCount += 1;
+                state.lastWrongInput[num] = userVal;
+
+                input.classList.add('ring-2', 'ring-rose-500');
+                checkBtn.innerHTML = '!';
+                checkBtn.className = 'absolute right-1 w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs font-extrabold bg-rose-500 text-white cursor-pointer';
+
+                // Animação de tremor (shake)
+                row.classList.remove('animate-shake');
+                void row.offsetWidth;
+                row.classList.add('animate-shake');
+
+                if (triggerFeedback) {
+                    playSound('error');
+                    showErrorToast(num, userVal, correctVal);
+                }
+
+                updateDashboard();
+                return false;
+            }
+        }
+
+        // Dispara mini confetes no local do acerto
+        function spawnMiniConfetti(element) {
+            if (typeof confetti !== 'function') return;
+            const rect = element.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2) / window.innerWidth;
+            const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+            confetti({
+                particleCount: 16,
+                spread: 45,
+                startVelocity: 18,
+                scalar: 0.7,
+                ticks: 45,
+                origin: { x, y }
+            });
+        }
+
+        // Verifica se um bloco de 10 números foi totalmente concluído
+        function checkBlockCompletion(num) {
+            const blockId = Math.floor((num - 1) / 10);
+            const block = BLOCK_CONFIGS[blockId];
+            let blockSolved = 0;
+            for (let i = block.start; i <= block.end; i++) {
+                if (state.solved.has(i)) blockSolved++;
+            }
+
+            const badge = document.getElementById(`block-badge-${blockId}`);
+            if (badge) {
+                badge.textContent = `${blockSolved}/10`;
+                if (blockSolved === 10) {
+                    badge.textContent = '★ 10/10';
+                    badge.style.background = '#10B981';
+                    badge.style.color = '#FFFFFF';
+                    showInfoToast(`Bloco ${block.start} ao ${block.end} completo! 🎉`, 'Excelente trabalho! Continue assim.');
+                }
+            }
+        }
+
+        // Atualiza placar e barra de progresso no topo
+        function updateDashboard() {
+            const totalSolved = state.solved.size;
+            document.getElementById('score-correct').textContent = `${totalSolved} / 100`;
+            document.getElementById('score-errors').textContent = state.errorsCount;
+
+            const percent = Math.round((totalSolved / 100) * 100);
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+        }
+
+        // Celebração épica quando atingir 100/100
+        function checkAllCompleted() {
+            if (state.solved.size === 100) {
+                playSound('victory');
+                document.getElementById('victory-errors').textContent = state.errorsCount;
+
+                const modal = document.getElementById('victory-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                if (typeof confetti === 'function') {
+                    const duration = 2800;
+                    const end = Date.now() + duration;
+                    (function frame() {
+                        confetti({
+                            particleCount: 6,
+                            angle: 60,
+                            spread: 55,
+                            origin: { x: 0 }
+                        });
+                        confetti({
+                            particleCount: 6,
+                            angle: 120,
+                            spread: 55,
+                            origin: { x: 1 }
+                        });
+                        if (Date.now() < end) {
+                            requestAnimationFrame(frame);
+                        }
+                    }());
+                }
+            }
+        }
+
+        // Alterna o Modo Estudo ("Espiar Tabuada")
+        function toggleStudyMode(forceState = null) {
+            state.studyMode = forceState !== null ? forceState : !state.studyMode;
+            const banner = document.getElementById('study-banner');
+            const label = document.getElementById('study-mode-label');
+            const btn = document.getElementById('btn-study-mode');
+
+            if (state.studyMode) {
+                banner.classList.remove('hidden');
+                label.textContent = 'Voltar a Praticar';
+                btn.classList.replace('bg-sky-500', 'bg-amber-500');
+                btn.classList.replace('hover:bg-sky-600', 'hover:bg-amber-600');
+
+                for (let num = 1; num <= 100; num++) {
+                    if (!state.solved.has(num)) {
+                        const input = document.getElementById(`input-${num}`);
+                        input.dataset.savedDraft = input.value;
+                        input.value = input.dataset.correct;
+                        input.readOnly = true;
+                        input.classList.add('opacity-90', 'italic');
+                    }
+                }
+            } else {
+                banner.classList.add('hidden');
+                label.textContent = 'Espiar Tabuada';
+                btn.classList.replace('bg-amber-500', 'bg-sky-500');
+                btn.classList.replace('hover:bg-amber-600', 'hover:bg-sky-600');
+
+                for (let num = 1; num <= 100; num++) {
+                    if (!state.solved.has(num)) {
+                        const input = document.getElementById(`input-${num}`);
+                        input.value = input.dataset.savedDraft || '';
+                        input.readOnly = false;
+                        input.classList.remove('opacity-90', 'italic');
+                    }
+                }
+            }
+        }
+
+        // Reinicia completamente o jogo
+        function resetAll() {
+            if (state.studyMode) {
+                toggleStudyMode(false);
+            }
+            state.solved.clear();
+            state.errorsCount = 0;
+            state.lastWrongInput = {};
+            document.getElementById('toast-container').innerHTML = '';
+            renderGrid();
+            updateDashboard();
+        }
+
+        // Filtro por bloco no seletor superior
+        document.getElementById('block-filter').addEventListener('change', (e) => {
+            const val = e.target.value;
+            BLOCK_CONFIGS.forEach((block) => {
+                const card = document.getElementById(`block-card-${block.id}`);
+                if (val === 'all' || String(block.id) === val) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        });
+
+        // Controles dos Modais e Botões
+        const helpModal = document.getElementById('help-modal');
+        const helpCard = document.getElementById('help-modal-card');
+        function openHelpModal() {
+            helpModal.classList.remove('hidden');
+            helpModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                helpCard.classList.remove('scale-95', 'opacity-0');
+                helpCard.classList.add('scale-100', 'opacity-100');
+            });
+        }
+        function closeHelpModal() {
+            helpCard.classList.remove('scale-100', 'opacity-100');
+            helpCard.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                helpModal.classList.add('hidden');
+                helpModal.classList.remove('flex');
+            }, 180);
+        }
+
+        document.getElementById('btn-help').addEventListener('click', openHelpModal);
+        document.getElementById('close-help-modal').addEventListener('click', closeHelpModal);
+        document.getElementById('btn-got-it').addEventListener('click', closeHelpModal);
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) closeHelpModal();
+        });
+
+        // Modo Estudo
+        document.getElementById('btn-study-mode').addEventListener('click', () => toggleStudyMode());
+        document.getElementById('btn-exit-study').addEventListener('click', () => toggleStudyMode(false));
+
+        // Controle de Som
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+            if (state.soundEnabled) playSound('success');
+        });
+
+        // Modal de Reinício
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+        });
+        document.getElementById('cancel-reset').addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+        });
+        document.getElementById('confirm-reset').addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+            resetAll();
+            showInfoToast('Tabuada reiniciada!', 'Todos os campos estão prontos para um novo desafio.');
+        });
+
+        // Modal de Vitória
+        const victoryModal = document.getElementById('victory-modal');
+        document.getElementById('close-victory').addEventListener('click', () => {
+            victoryModal.classList.add('hidden');
+            victoryModal.classList.remove('flex');
+        });
+        document.getElementById('restart-victory').addEventListener('click', () => {
+            victoryModal.classList.add('hidden');
+            victoryModal.classList.remove('flex');
+            resetAll();
+        });
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGrid();
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
